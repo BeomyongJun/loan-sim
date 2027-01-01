@@ -230,6 +230,7 @@
           </div>
           <div id="cf-out-bar" class="w-full h-4 bg-[#E2E8F0] rounded-full overflow-hidden flex gap-[1px]"></div>
           <div id="cf-legend" class="flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-[#475569] pt-1"></div>
+          <div id="cf-maint-detail" class="text-[11px] text-[#64748B] bg-white border border-[#E2E8F0] rounded-md px-2.5 py-1.5"></div>
         </div>
       </div>
 
@@ -864,11 +865,13 @@
         ? `소득 대비 지출률 ${outRatio}%`
         : '소득을 입력해 주세요';
 
+      const maintDetailText = `관리비 ${fmtMan(state.maintMgmt)} · 장기수선충당금 ${fmtMan(state.maintRepair)} · 재산세(월 환산) ${fmtMan(state.maintTax)}`;
+
       const base = Math.max(income, totalOut, 1);
       const segments = [
         { label: '목표 상환', val: targetPmt, color: '#2563EB' },
         { label: '기타 대출 상환', val: otherLoanPmt, color: '#64748B' },
-        { label: '유지비', val: monthlyMaint, color: '#F59E0B' },
+        { label: '유지비', val: monthlyMaint, color: '#F59E0B', sub: maintDetailText },
         { label: '생활비', val: living, color: '#FBBF24' }
       ];
       if (disposable > 0) {
@@ -880,7 +883,8 @@
         .filter(s => s.val > 0)
         .map(s => {
           const pct = Math.max(1, (s.val / base) * 100);
-          return `<div title="${s.label}: ${fmtMan(s.val)}" style="width:${pct}%; background-color:${s.color};" class="h-full transition-all duration-300"></div>`;
+          const tip = s.sub ? `${s.label}: ${fmtMan(s.val)} (${s.sub})` : `${s.label}: ${fmtMan(s.val)}`;
+          return `<div title="${tip}" style="width:${pct}%; background-color:${s.color};" class="h-full transition-all duration-300"></div>`;
         }).join('');
 
       const legendEl = document.getElementById('cf-legend');
@@ -890,6 +894,11 @@
           <span>${s.label} <strong class="text-[#0F172A]">${fmtMan(s.val)}</strong></span>
         </span>
       `).join('');
+
+      const maintDetailEl = document.getElementById('cf-maint-detail');
+      if (maintDetailEl) {
+        maintDetailEl.innerHTML = `<span class="font-semibold text-[#475569]">유지비 명세:</span> 아파트 관리비 <strong class="text-[#0F172A]">${fmtMan(state.maintMgmt)}</strong> + 장기수선충당금 <strong class="text-[#0F172A]">${fmtMan(state.maintRepair)}</strong> + 재산세(월 환산) <strong class="text-[#0F172A]">${fmtMan(state.maintTax)}</strong> = <strong class="text-[#0F172A]">${fmtMan(monthlyMaint)}</strong>`;
+      }
     }
 
     // 월별 상환 진척 시뮬레이션 및 그래프 렌더링
